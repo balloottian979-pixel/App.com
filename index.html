@@ -2,437 +2,628 @@
 <html lang="fr">
 
 <head>
-  <meta charset="UTF-8">
-  <meta name="viewport" content="width=device-width, initial-scale=1.0">
-  <title>Frais-CI</title>
-  <link rel="stylesheet" href="style.css">
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Frais-CI</title>
+    <link rel="stylesheet" href="style.css">
 </head>
 
 <body>
+    <script>
+        // SECOURS : CONNEXION / INSCRIPTION MARCHE MEME SI SCRIPT.JS PLANTE
+        function basculerAuth(mode) {
+            var ins = document.getElementById('blocInscription');
+            var con = document.getElementById('blocConnexion');
+            var bIns = document.getElementById('btnTabInscription');
+            var bCon = document.getElementById('btnTabConnexion');
+            if (!ins || !con) return;
+            if (mode === 'inscription') {
+                ins.style.display = 'block';
+                con.style.display = 'none';
+                if (bIns) bIns.classList.add('active');
+                if (bCon) bCon.classList.remove('active');
+            } else {
+                ins.style.display = 'none';
+                con.style.display = 'block';
+                if (bCon) bCon.classList.add('active');
+                if (bIns) bIns.classList.remove('active');
+            }
+        }
+        function voirMotDePasseSecours(id, btn) {
+            var c = document.getElementById(id);
+            if (!c) return;
+            if (c.type === "password") { c.type = "text"; if (btn) btn.textContent = "Cacher"; }
+            else { c.type = "password"; if (btn) btn.textContent = "Voir"; }
+        }
+    </script>
 
-  <!-- SPLASH AVEC TON LOGO.PNG -->
-  <div id="splash">
-    <img src="logo.png" class="logo-splash">
-    <h1>Frais-CI</h1>
-    <p>Produits frais de Côte d'Ivoire</p>
-    <div class="splash-bar">
-      <div id="splashProgress"></div>
-    </div>
-    <p id="splashTxt">Chargement... 0%</p>
-  </div>
-
-  <header class="top" id="headerApp" style="display:none">
-    <div class="header-row">
-      <img id="headerPhoto" src="https://via.placeholder.com/100" class="header-photo" onclick="showDash('profil')">
-      <div style="text-align:left;flex:1;">
-        <b id="userNomTxt">Invité</b><br>
-        <span id="userRoleTxt" style="font-size:11px;color:#666;"></span><br>
-        <span id="userVilleTxt" style="font-size:11px;color:#666;"></span>
-      </div>
-      <img src="logo.png" class="logo-mini">
-      <div style="position:relative;" onclick="showDash('commandes')">
-        🔔 <span id="notifBadge"
-          style="display:none;background:red;color:#fff;border-radius:50%;padding:2px 6px;font-size:11px;"><span
-            id="notifCount">0</span></span>
-      </div>
-    </div>
-    <nav class="nav6">
-      <button onclick="showDash('accueil')">🏠<span>Accueil</span></button>
-      <button onclick="showDash('panier')">🛒<span>Panier <b id="cartCount">0</b></span></button>
-      <button onclick="showDash('vendre')">➕<span>Vendre</span></button>
-      <button onclick="showDash('mobiliste')">🚚<span>Mobiliste</span></button>
-      <button onclick="showDash('commandes')">📦<span>Commandes</span></button>
-      <button onclick="showDash('profil')">👤<span>Profil</span></button>
-    </nav>
-  </header>
-
-  <!-- AUTH -->
-  <div id="page-auth" class="page" style="display:none;padding:15px;">
-    <!-- LOGO APPLI + NOM EN BAS -->
-    <div class="logo-block">
-      <img src="logo.png" class="logo-big">
-      <h1>Frais-CI</h1>
-      <p>Produits frais de Côte d'Ivoire 🇨🇮</p>
-    </div>
-
-    <h2 style="text-align:center;color:#00a651;">Bienvenue sur Frais-CI 🇨🇮</h2>
-    <p style="text-align:center;font-size:13px;">Achète, vends, fais livrer. Simple.</p>
-
-    <div class="card">
-      <h3>🔐 Se connecter</h3>
-      <input id="conEmail" placeholder="Email">
-      <div style="display:flex;gap:6px;"><input id="conPass" type="password" placeholder="Code secret"
-          style="flex:1;"><button class="sec" onclick="voirMotDePasse('conPass',this)">👁️</button></div>
-      <button class="success" onclick="seConnecter()">Se connecter →</button>
-    </div>
-
-    <div class="card">
-      <h3>✍️ Créer un compte</h3>
-      <input id="insNom" placeholder="Ton nom complet *">
-      <input id="insEmail" placeholder="Email *">
-      <input id="insTel" placeholder="Téléphone * Ex: 07 07 07 07 07">
-      <div style="display:flex;gap:6px;"><input id="insPass" type="password"
-          placeholder="Code secret (min 4 chiffres) *" style="flex:1;"><button class="sec"
-          onclick="voirMotDePasse('insPass',this)">👁️</button></div>
-
-      <label class="label">Tu es quoi ? Tu peux cocher les 3 en même temps *</label>
-      <div style="background:#f8f8f8;border-radius:12px;padding:10px;">
-        <label style="display:flex;gap:8px;align-items:center;margin:6px 0;"><input type="checkbox" id="roleAcheteur"
-            checked style="width:20px;height:20px;"> 🛍️ Acheteur - J'achète</label>
-        <label style="display:flex;gap:8px;align-items:center;margin:6px 0;"><input type="checkbox" id="roleVendeur"
-            style="width:20px;height:20px;"> 🛒 Vendeur - Je vends</label>
-        <label style="display:flex;gap:8px;align-items:center;margin:6px 0;"><input type="checkbox" id="roleMobiliste"
-            onchange="choisirRoleMulti()" style="width:20px;height:20px;"> 🚚 Mobiliste - Je livre</label>
-      </div>
-      <input type="hidden" id="insRole" value="Acheteur">
-
-      <div id="champsMobiliste" style="display:none;background:#fff8e1;padding:10px;border-radius:10px;">
-        <input id="insKgMobiliste" type="number" placeholder="Combien de Kg tu peux porter ? Ex: 200">
-        <select id="insVehicule">
-          <option>Moto</option>
-          <option>Tricycle</option>
-          <option>Voiture</option>
-          <option>Camionnette</option>
-          <option>Camion</option>
-        </select>
-        <input id="insPlaque" placeholder="Plaque Ex: 1234-AB-01">
-        <select id="insDispo">
-          <option>Disponible</option>
-          <option>Pas disponible</option>
-        </select>
-      </div>
-
-      <label class="label">Ta ville *</label>
-      <select id="insVille" onchange="majCommunes('insVille','insCommune')">
-        <option value="">Choisis ta ville</option>
-        <option>Abidjan</option>
-        <option>Yamoussoukro</option>
-        <option>Bouaké</option>
-        <option>Daloa</option>
-        <option>San-Pédro</option>
-        <option>Korhogo</option>
-        <option>Man</option>
-        <option>Gagnoa</option>
-        <option>Abengourou</option>
-        <option>Divo</option>
-        <option>Grand-Bassam</option>
-        <option>Bingerville</option>
-        <option>Anyama</option>
-        <option>Dabou</option>
-        <option>Agboville</option>
-        <option>Adzopé</option>
-        <option>Aboisso</option>
-        <option>Bondoukou</option>
-        <option>Bouna</option>
-        <option>Odienné</option>
-        <option>Ferkessédougou</option>
-        <option>Katiola</option>
-        <option>Séguéla</option>
-        <option>Touba</option>
-        <option>Guiglo</option>
-        <option>Duekoué</option>
-        <option>Issia</option>
-        <option>Soubré</option>
-        <option>Sassandra</option>
-        <option>Lakota</option>
-        <option>Tiassalé</option>
-        <option>Toumodi</option>
-        <option>Daoukro</option>
-        <option>Béoumi</option>
-        <option>Boundiali</option>
-        <option>Tengréla</option>
-        <option>Mankono</option>
-        <option>Bongouanou</option>
-        <option>Adiaké</option>
-        <option>Agnibilékrou</option>
-        <option>Jacqueville</option>
-        <option>Tiébissou</option>
-        <option>Vavoua</option>
-        <option>Zuénoula</option>
-      </select>
-      <label class="label">Ta commune *</label>
-      <select id="insCommune">
-        <option value="">Choisis d'abord ta ville</option>
-      </select>
-      <label class="label">Ton quartier * (Toi-même tu tapes)</label>
-      <input id="insQuartier" placeholder="Ex: Sicogi, Maroc, Millionnaire, Cité Verte...">
-
-      <!-- PHOTO PROFIL : ROND + GALERIE + CAMERA -->
-      <label class="label">Ta photo *</label>
-      <div class="photo-rond-wrap">
-        <img id="photoPreview" src="https://via.placeholder.com/110" class="photo-rond-big">
-        <button type="button" class="btn-edit-photo"
-          onclick="document.getElementById('inputGalerieProfil').click()">✏️</button>
-      </div>
-      <div style="display:flex;gap:8px;">
-        <button type="button" class="sec" style="flex:1;"
-          onclick="document.getElementById('inputGalerieProfil').click()">🖼️ Galerie</button>
-        <button type="button" class="sec" style="flex:1;"
-          onclick="document.getElementById('inputCameraProfil').click()">📷 Photo</button>
-      </div>
-      <p style="font-size:11px;color:#888;text-align:center;margin:2px 0;">Galerie = choisir dans tes fichiers / ta
-        galerie<br>Photo = ouvre ta caméra direct</p>
-      <input id="inputGalerieProfil" type="file" accept="image/*" style="display:none;"
-        onchange="changerPhotoDepuisInput(this, 'photoPreview')">
-      <input id="inputCameraProfil" type="file" accept="image/*" capture="environment" style="display:none;"
-        onchange="changerPhotoDepuisInput(this, 'photoPreview')">
-
-      <button class="sec" onclick="prendreLocalisation('insLat','insLng')">📍 Prendre ma localisation
-        (Obligatoire)</button>
-      <input id="insLat" placeholder="Latitude" readonly><input id="insLng" placeholder="Longitude" readonly>
-      <button class="success" onclick="creerCompte()">Créer mon compte →</button>
-    </div>
-  </div>
-
-  <!-- ACCUEIL -->
-  <div id="page-accueil" class="page" style="display:none;padding:10px;">
-    <div class="stats">
-      <div><b id="statProds">0</b><br>Produits</div>
-      <div><b id="statMobilistes">0</b><br>Mobilistes</div>
-      <div><b id="statVilles">0</b><br>Villes</div>
-    </div>
-    <input id="recherche" placeholder="🔍 Cherche manioc, poisson, riz..." oninput="renderProds()">
-    <div style="display:flex;gap:6px;"><select id="filtreCat" onchange="renderProds()" style="flex:1;">
-        <option value="">Toutes catégories</option>
-        <option>Vivriers</option>
-        <option>Poissons</option>
-        <option>Viandes</option>
-        <option>Légumes</option>
-        <option>Fruits</option>
-        <option>Céréales</option>
-      </select><select id="triProds" onchange="renderProds()" style="flex:1;">
-        <option value="">Trier</option>
-        <option value="moinscher">Moins cher</option>
-        <option value="pluscher">Plus cher</option>
-        <option value="recent">Plus récent</option>
-      </select></div>
-    <div id="listeProds"></div>
-  </div>
-
-  <!-- PANIER -->
-  <div id="page-panier" class="page" style="display:none;padding:10px;">
-    <h3>🛒 Ton panier</h3>
-    <div id="cartList"></div>
-    <div class="card">Sous-total : <b id="cartSousTotal">0 F</b><br>Livraison : <b id="cartLivraison">0 F</b><br>Total :
-      <b id="cartTotal">0 F</b><br><button class="success" onclick="payerPanier()">Payer tout →</button></div>
-  </div>
-
-  <!-- VENDRE -->
-  <div id="page-vendre" class="page" style="display:none;padding:10px;">
-    <h3>➕ Publier un produit</h3>
-    <div class="card">
-      <input id="vNom" placeholder="Nom du produit Ex: Manioc">
-      <select id="vCat">
-        <option>Vivriers</option>
-        <option>Poissons</option>
-        <option>Viandes</option>
-        <option>Légumes</option>
-        <option>Fruits</option>
-        <option>Céréales</option>
-      </select>
-      <select id="vMode" onchange="majChampsVente()">
-        <option value="kg">Vendre par Kg</option>
-        <option value="sac">Vendre par Sac</option>
-      </select>
-      <div id="champsKg"><input id="vPrixKg" type="number" placeholder="Prix par Kg Ex: 500"><input id="vNbKg"
-          type="number" placeholder="Combien de Kg tu as ? Ex: 200"></div>
-      <div id="champsSac" style="display:none"><input id="vPrixSac" type="number"
-          placeholder="Prix par Sac Ex: 25000"><input id="vNbSacs" type="number"
-          placeholder="Combien de sacs ? Ex: 10"><input id="vKgParSac" type="number"
-          placeholder="1 Sac = combien de Kg ? Ex: 50"></div>
-
-      <!-- PHOTO PRODUIT : ROND + GALERIE + CAMERA -->
-      <label class="label">Photo du produit *</label>
-      <div class="photo-rond-wrap">
-        <img id="vPhotoPreview" src="https://via.placeholder.com/110" class="photo-rond-big">
-        <button type="button" class="btn-edit-photo"
-          onclick="document.getElementById('inputGalerieProduit').click()">✏️</button>
-      </div>
-      <div style="display:flex;gap:8px;">
-        <button type="button" class="sec" style="flex:1;"
-          onclick="document.getElementById('inputGalerieProduit').click()">🖼️ Galerie</button>
-        <button type="button" class="sec" style="flex:1;"
-          onclick="document.getElementById('inputCameraProduit').click()">📷 Photo</button>
-      </div>
-      <input id="inputGalerieProduit" type="file" accept="image/*" style="display:none;"
-        onchange="changerPhotoProduitDepuisInput(this)">
-      <input id="inputCameraProduit" type="file" accept="image/*" capture="environment" style="display:none;"
-        onchange="changerPhotoProduitDepuisInput(this)">
-
-      <textarea id="vDesc" placeholder="Description"></textarea>
-      <select id="vVille" onchange="majCommunes('vVille','vCommune')">
-        <option>Abidjan</option>
-        <option>Yamoussoukro</option>
-        <option>Bouaké</option>
-        <option>Daloa</option>
-        <option>San-Pédro</option>
-        <option>Korhogo</option>
-        <option>Man</option>
-        <option>Gagnoa</option>
-      </select>
-      <select id="vCommune">
-        <option>Yopougon</option>
-      </select>
-      <input id="vQuartier" placeholder="Ton quartier (tu tapes toi-même) Ex: Sicogi">
-      <button class="sec" onclick="prendreLocalisation('vLat','vLng')">📍 Prendre localisation du produit</button>
-      <input id="vLat" placeholder="Latitude" readonly><input id="vLng" placeholder="Longitude" readonly>
-      <button class="success" onclick="publierProduit()">Publier →</button>
-    </div>
-  </div>
-
-  <!-- MOBILISTE -->
-  <div id="page-mobiliste" class="page" style="display:none;padding:10px;">
-    <h3>🚚 Mobilistes</h3>
-    <div id="mobilisteList"></div>
-  </div>
-
-  <!-- COMMANDES -->
-  <div id="page-commandes" class="page" style="display:none;padding:10px;">
-    <h3>📦 Mes commandes</h3>
-    <div id="commandesList"></div>
-    <h3>🚚 Mes demandes de livraison</h3>
-    <div id="demandesLivraisonList"></div>
-    <h3>📩 Demandes reçues (si tu es mobiliste)</h3>
-    <div id="demandesRecuesList"></div>
-  </div>
-
-  <!-- PROFIL -->
-  <div id="page-profil" class="page" style="display:none;padding:10px;">
-    <div id="profil-principal">
-      <div class="profil-header"><button class="btn-retour-profil" onclick="retourAccueilDepuisProfil()">←</button>
-        <h2>Mon Profil</h2>
-      </div>
-      <div class="card profil-card" style="text-align:left;">
-        <div style="display:flex;gap:12px;align-items:center;">
-          <img id="profilPhoto" src="https://via.placeholder.com/100" class="photo-rond"
-            onclick="ouvrirFenetreProfil('infos')" style="width:70px;height:70px;">
-          <div><b id="profilNomReel" style="font-size:17px;">Nom</b><br><span style="font-size:12px;color:#666;">✅
-              Compte vérifié • ⭐ 5 / 5</span><br><span id="profilVilleReel"
-              style="font-size:12px;color:#666;">Abidjan</span></div>
-          <span style="margin-left:auto;font-size:20px;">→</span>
+    <div id="splash">
+        <img src="logo.png" class="logo-splash">
+        <h1 style="margin:8px 0 0;">Frais-CI</h1>
+        <p>Produits frais de Côte d'Ivoire</p>
+        <div class="splash-bar">
+            <div id="splashProgress"></div>
         </div>
-        <p id="profilInfos" style="font-size:13px;margin-top:12px;"></p>
-        <div id="profilNote"></div>
-        <div id="profilContact"></div>
-      </div>
-      <div class="menu-profil">
-        <button onclick="ouvrirFenetreProfil('infos')">👤 Mes informations →</button>
-        <button onclick="ouvrirFenetreProfil('mes-produits')">🛒 Mes produits →</button>
-        <button onclick="ouvrirFenetreProfil('mes-ventes')">💰 Mes ventes →</button>
-        <button onclick="ouvrirFenetreProfil('solde')">💳 Mon solde / Portefeuille →</button>
-        <button onclick="ouvrirFenetreProfil('parametres')">⚙️ Paramètres →</button>
-        <button onclick="ouvrirFenetreProfil('aide')">❓ Aide →</button>
-        <button onclick="deconnexion()" style="color:red;">🚪 Déconnexion</button>
-      </div>
+        <p id="splashTxt">Chargement... 0%</p>
     </div>
 
-    <div id="fenetre-infos" class="card fenetre-profil" style="display:none">
-      <div class="fenetre-top"><button class="btn-retour-profil" onclick="retourProfilPrincipal()">←</button>
-        <h3>Mes informations</h3>
-      </div><input id="modNom" placeholder="Nom"><input id="modTel" placeholder="Téléphone"><select id="modVille">
-        <option>Abidjan</option>
-        <option>Bouaké</option>
-        <option>Yamoussoukro</option>
-      </select><input id="modQuartier" placeholder="Ton quartier (tu tapes)"><button class="success"
-        onclick="sauvegarderProfil()">Sauvegarder</button>
-    </div>
-    <div id="fenetre-mes-produits" class="card fenetre-profil" style="display:none">
-      <div class="fenetre-top"><button class="btn-retour-profil" onclick="retourProfilPrincipal()">←</button>
-        <h3>Mes produits</h3>
-      </div>
-      <div id="mesProduitsList"></div>
-    </div>
-    <div id="fenetre-mes-ventes" class="card fenetre-profil" style="display:none">
-      <div class="fenetre-top"><button class="btn-retour-profil" onclick="retourProfilPrincipal()">←</button>
-        <h3>Mes ventes</h3>
-      </div>
-      <p>Total vendu : <b id="totalVendu">0 F</b></p>
-      <div id="mesVentesList"></div>
+    <header class="top" id="headerApp" style="display:none">
+        <div style="display:flex;align-items:flex-start;justify-content:space-between;">
+            <div style="display:flex;flex-direction:column;align-items:center;">
+                <img src="logo.png"
+                    style="width:52px;height:52px;border-radius:50%;object-fit:cover;border:2px solid #00a651;background:#fff;">
+                <b style="font-size:16px;color:#00a651;line-height:1;margin-top:5px;">Frais-CI</b>
+                <span id="userNomTxt" style="font-size:11px;color:#666;">Invitez</span>
+            </div>
+            <button type="button" id="btnProfilPhoto" onclick="ouvrirMenuProfil(event)"
+                style="background:none;border:none;padding:0;display:flex;flex-direction:column;align-items:center;gap:2px;">
+                <img id="headerPhoto" src="https://via.placeholder.com/100" class="header-photo">
+                <span style="font-size:10px;color:#00a651;font-weight:700;">Mon profil</span>
+            </button>
+        </div>
+        <div id="menuProfil" class="menu-profil-dropdown" style="display:none;">
+            <div style="display:flex;gap:10px;align-items:center;padding:8px;border-bottom:1px solid #eee;">
+                <img id="menuProfilPhoto" src="https://via.placeholder.com/100"
+                    style="width:48px;height:48px;border-radius:50%;object-fit:cover;">
+                <div><b id="menuProfilNom">Invité</b><br><span id="menuProfilRole"
+                        style="font-size:11px;color:#666;"></span></div>
+            </div>
+            <button type="button" onclick="ouvrirFenetreProfil('infos')">Mon profil</button>
+            <button type="button" onclick="ouvrirFenetreProfil('commandes')">Mes commandes</button>
+            <button type="button" id="btnMesCourses" onclick="ouvrirFenetreProfil('courses')" style="display:none;">Mes
+                courses (Mobiliste)</button>
+            <button type="button" id="btnMesVentes" onclick="ouvrirFenetreProfil('mes-ventes')"
+                style="display:none;">Mes ventes (Vendeur)</button>
+            <button type="button" id="btnMesAchats" onclick="ouvrirFenetreProfil('achats')" style="display:none;">Mes
+                achats (Acheteur)</button>
+            <button type="button" onclick="ouvrirFenetreProfil('solde')">Mon solde / Portefeuille</button>
+            <button type="button" onclick="deconnexion()" style="color:red;">Déconnexion</button>
+        </div>
+        <nav class="nav6">
+            <button type="button" onclick="showDash('accueil')">Accueil</button>
+            <button type="button" onclick="showDash('panier')">Panier <b id="cartCount">0</b></button>
+            <button type="button" onclick="showDash('vendre')">Vendre</button>
+            <button type="button" onclick="showDash('mobiliste')">Mobiliste</button>
+            <button type="button" onclick="showDash('commandes')">Commandes</button>
+        </nav>
+    </header>
+
+    <div id="page-auth" class="page" style="display:none;padding:15px;">
+        <div style="display:flex;flex-direction:column;align-items:center;gap:2px;margin-bottom:10px;">
+            <img src="logo.png" style="width:70px;height:70px;border-radius:50%;object-fit:cover;">
+            <b style="font-size:22px;color:#00a651;line-height:1;">Frais-CI</b>
+            <span style="font-size:11px;color:#888;">Produits frais de Côte d'Ivoire</span>
+        </div>
+        <div class="toggle-auth">
+            <button id="btnTabInscription" class="toggle-btn active" type="button"
+                onclick="basculerAuth('inscription')">INSCRIPTION</button>
+            <button id="btnTabConnexion" class="toggle-btn" type="button"
+                onclick="basculerAuth('connexion')">CONNEXION</button>
+        </div>
+        <div id="blocConnexion" class="card" style="display:none;">
+            <h3 style="text-align:center;">Se connecter</h3>
+            <label class="label" style="text-align:center;">Numéro de téléphone</label>
+            <div style="display:flex;gap:8px;align-items:center;">
+                <div style="background:#f0f0f0;padding:11px 10px;border-radius:10px;font-weight:700;">🇨🇮 +225</div>
+                <input id="conTel" placeholder="Ex: 07 07 07 07 07" style="flex:1;">
+            </div>
+            <label class="label" style="text-align:center;">Email</label><input id="conEmail" placeholder="Ton email">
+            <label class="label" style="text-align:center;">Mot de passe</label>
+            <div style="display:flex;gap:6px;"><input id="conPass" type="password" placeholder="Ton code secret"
+                    style="flex:1;"><button type="button" class="sec" style="width:60px;"
+                    onclick="voirMotDePasseSecours('conPass',this)">Voir</button></div>
+            <button type="button" class="success" onclick="seConnecter()">SE CONNECTER</button>
+            <p style="text-align:center;font-size:12px;">Mot de passe oublié ? <span
+                    style="color:#ff6b00;text-decoration:underline;" onclick="motDePasseOublie()">Cliquez ici</span></p>
+        </div>
+        <div id="blocInscription">
+            <h2 style="text-align:center;color:#00a651;">Bienvenue sur Frais-CI</h2>
+            <p style="text-align:center;font-size:13px;">Achètez, vendez, faites livrer. C'est très Simple.</p>
+            <div class="card">
+                <h3>Créer un compte</h3>
+                <label class="label" style="text-align:center;">Nom complet</label><input id="insNom"
+                    placeholder="Nom & Prénom *">
+                <label class="label" style="text-align:center;">Numéro de téléphone</label>
+                <div style="display:flex;gap:8px;align-items:center;">
+                    <div style="background:#f0f0f0;padding:11px 10px;border-radius:10px;font-weight:700;">🇨🇮 +225
+                    </div><input id="insTel" placeholder="Ex: 07 07 07 07 07 *" style="flex:1;">
+                </div>
+                <label class="label" style="text-align:center;">Email</label><input id="insEmail" placeholder="Email *">
+                <label class="label" style="text-align:center;">Mot de passe</label>
+                <div style="display:flex;gap:6px;"><input id="insPass" type="password"
+                        placeholder="Code secret (min 4 chiffres) *" style="flex:1;"><button type="button" class="sec"
+                        style="width:60px;" onclick="voirMotDePasseSecours('insPass',this)">Voir</button></div>
+                <label class="label"> Quoi ? Vous pouvez cocher les 3 en même temps</label>
+                <div style="background:#f8f8f8;border-radius:12px;padding:10px;">
+                    <label style="display:flex;gap:8px;align-items:center;margin:6px 0;"><input type="checkbox"
+                            id="roleAcheteur" checked style="width:20px;height:20px;"> Acheteur : J'achète</label>
+                    <label style="display:flex;gap:8px;align-items:center;margin:6px 0;"><input type="checkbox"
+                            id="roleVendeur" style="width:20px;height:20px;"> Vendeur : Je vends</label>
+                    <label style="display:flex;gap:8px;align-items:center;margin:6px 0;"><input type="checkbox"
+                            id="roleMobiliste" onchange="choisirRoleMulti()" style="width:20px;height:20px;"> Mobiliste
+                        : Je livre</label>
+                </div>
+                <div id="champsMobiliste" style="display:none;background:#fff8e1;padding:10px;border-radius:10px;">
+                    <input id="insKgMobiliste" type="number" placeholder="Combien de Kg tu peux porter ? Ex: 200">
+                    <select id="insVehicule">
+                        <option>Moto</option>
+                        <option>Tricycle</option>
+                        <option>Voiture</option>
+                        <option>Camionnette</option>
+                        <option>Camion</option>
+                    </select>
+                    <input id="insPlaque" placeholder="Plaque Ex: 1234-AB-01">
+                    <select id="insDispo">
+                        <option>Disponible</option>
+                        <option>Pas disponible</option>
+                    </select>
+                </div>
+                <label class="label">Ville</label>
+                <select id="insVille" onchange="majCommunes('insVille','insCommune')">
+                    <option value="">Votre ville</option>
+                    <option>Abidjan</option>
+                    <option>Abengourou</option>
+                    <option>Abié</option>
+                    <option>Abigui</option>
+                    <option>Abobo</option>
+                    <option>Aboisso</option>
+                    <option>Abongoua</option>
+                    <option>Aboudé</option>
+                    <option>Adiaké</option>
+                    <option>Adjamé</option>
+                    <option>Adzopé</option>
+                    <option>Afféry</option>
+                    <option>Agboville</option>
+                    <option>Agnibilékrou</option>
+                    <option>Agou</option>
+                    <option>Akoupé</option>
+                    <option>Alépé</option>
+                    <option>Andé</option>
+                    <option>Anoumaba</option>
+                    <option>Anyama</option>
+                    <option>Arrah</option>
+                    <option>Assuéfry</option>
+                    <option>Attécoubé</option>
+                    <option>Attiégouakro</option>
+                    <option>Ayamé</option>
+                    <option>Azaguié</option>
+                    <option>Bako</option>
+                    <option>Bangolo</option>
+                    <option>Bassawa</option>
+                    <option>Bécédi-Brignan</option>
+                    <option>Bédiala</option>
+                    <option>Béoumi</option>
+                    <option>Bettié</option>
+                    <option>Biankouma</option>
+                    <option>Bingerville</option>
+                    <option>Bin-Houyé</option>
+                    <option>Bloléquin</option>
+                    <option>Bocanda</option>
+                    <option>Bodokro</option>
+                    <option>Bondoukou</option>
+                    <option>Bongouanou</option>
+                    <option>Boniérédougou</option>
+                    <option>Bonon</option>
+                    <option>Bonoua</option>
+                    <option>Booko</option>
+                    <option>Borotou</option>
+                    <option>Botro</option>
+                    <option>Bouaflé</option>
+                    <option>Bouaké</option>
+                    <option>Bouna</option>
+                    <option>Boundiali</option>
+                    <option>Brobo</option>
+                    <option>Buyo</option>
+                    <option>Cocody</option>
+                    <option>Dabakala</option>
+                    <option>Dabou</option>
+                    <option>Daloa</option>
+                    <option>Danané</option>
+                    <option>Daoukro</option>
+                    <option>Diabo</option>
+                    <option>Dianra</option>
+                    <option>Diawala</option>
+                    <option>Didiévi</option>
+                    <option>Diégonéfla</option>
+                    <option>Dikodougou</option>
+                    <option>Dimbokro</option>
+                    <option>Dioulatièdougou</option>
+                    <option>Divo</option>
+                    <option>Djébonoua</option>
+                    <option>Djékanou</option>
+                    <option>Djibrosso</option>
+                    <option>Doropo</option>
+                    <option>Dualla</option>
+                    <option>Duékoué</option>
+                    <option>Ettrokro</option>
+                    <option>Facobly</option>
+                    <option>Ferkessédougou</option>
+                    <option>Foumbolo</option>
+                    <option>Fresco</option>
+                    <option>Fronan</option>
+                    <option>Gagnoa</option>
+                    <option>Gbéléban</option>
+                    <option>Gboguhé</option>
+                    <option>Gbon</option>
+                    <option>Gbonné</option>
+                    <option>Gohitafla</option>
+                    <option>Goulia</option>
+                    <option>Grabo</option>
+                    <option>Grand-Bassam</option>
+                    <option>Grand-Béréby</option>
+                    <option>Grand-Lahou</option>
+                    <option>Grand-Zattry</option>
+                    <option>Guéyo</option>
+                    <option>Guibéroua</option>
+                    <option>Guiembé</option>
+                    <option>Guintéguéla</option>
+                    <option>Guiglo</option>
+                </select>
+                <label class="label">Commune</label>
+                <select id="insCommune">
+                    <option value="">Choisissez d'abord votre ville</option>
+                </select>
+                <label class="label">Quartier (Nom de votre quartier)</label><input id="insQuartier"
+                    placeholder="Ex: Sicogi, Maroc, Millionnaire...">
+                <label class="label" style="text-align:center;">Votre photo</label>
+                <div class="photo-rond-wrap"><img id="photoPreview" src="https://via.placeholder.com/110"
+                        class="photo-rond-big"></div>
+                <div style="display:flex;gap:8px;"><button type="button" class="sec" style="flex:1;"
+                        onclick="document.getElementById('inputGalerieProfil').click()">Galerie</button><button
+                        type="button" class="sec" style="flex:1;"
+                        onclick="document.getElementById('inputCameraProfil').click()">Photo</button></div>
+                <input id="inputGalerieProfil" type="file" accept="image/*" style="display:none;"
+                    onchange="changerPhotoDepuisInput(this, 'photoPreview')">
+                <input id="inputCameraProfil" type="file" accept="image/*" capture="environment" style="display:none;"
+                    onchange="changerPhotoDepuisInput(this, 'photoPreview')">
+                <button type="button" class="sec" onclick="prendreLocalisation('insLat','insLng')">Prendre ma
+                    localisation (Obligatoire)</button>
+                <input id="insLat" placeholder="Latitude" readonly><input id="insLng" placeholder="Longitude" readonly>
+                <button type="button" class="success" onclick="creerCompte()">Créer un compte</button>
+            </div>
+        </div>
     </div>
 
-    <div id="fenetre-solde" class="card fenetre-profil" style="display:none">
-      <div class="fenetre-top"><button class="btn-retour-profil" onclick="retourProfilPrincipal()">←</button>
-        <h3>Mon solde</h3>
-      </div>
-      <div
-        style="display:flex;gap:12px;align-items:center;background:#f0fff4;border-radius:16px;padding:12px;margin:10px 0;">
-        <img id="soldePhoto" src="https://via.placeholder.com/100"
-          style="width:60px;height:60px;border-radius:50%;object-fit:cover;border:3px solid #00a651;">
-        <div style="text-align:left;"><b id="soldeNom" style="font-size:16px;">Bonjour</b><br><span
-            style="font-size:12px;color:#666;">✅ Compte vérifié • <span id="soldeVille">Abidjan</span></span></div>
-      </div>
-      <div
-        style="background:linear-gradient(90deg,#00a651,#00c853);color:#fff;padding:16px;border-radius:16px;text-align:left;">
-        <b id="bonjourSolde" style="font-size:18px;">Bonjour 👋🏿</b>
-        <p style="margin:4px 0 0;font-size:13px;">On fait quoi aujourd'hui ?</p>
-        <p style="margin:8px 0 0;font-size:12px;">Ton solde actuel :</p><b id="soldeProfil" style="font-size:28px;">0
-          F</b>
-      </div>
-      <input id="montantRecharge" type="number" placeholder="Montant Ex: 10000"><button class="success"
-        onclick="rechargerSolde()">Recharger →</button>
-      <div style="display:flex;gap:8px;margin-top:10px;"><button class="sec" style="flex:1;"
-          onclick="showDash('accueil')">🛒 Aller acheter</button><button class="sec" style="flex:1;"
-          onclick="showDash('vendre')">➕ Aller vendre</button></div>
+    <div id="page-accueil" class="page" style="display:none;padding:10px;">
+        <input id="recherche" placeholder="Cherche manioc, poisson, riz..." oninput="renderProds()">
+        <div style="display:flex;gap:6px;"><select id="filtreCat" onchange="renderProds()" style="flex:1;">
+                <option value="">Toutes catégories</option>
+                <option>Vivriers</option>
+                <option>Poissons</option>
+                <option>Viandes</option>
+                <option>Légumes</option>
+                <option>Fruits</option>
+                <option>Céréales</option>
+            </select><select id="triProds" onchange="renderProds()" style="flex:1;">
+                <option value="">Trier</option>
+                <option value="moinscher">Moins cher</option>
+                <option value="pluscher">Plus cher</option>
+                <option value="recent">Plus récent</option>
+            </select></div>
+        <div id="listeProds"></div>
+    </div>
+    <div id="page-panier" class="page" style="display:none;padding:10px;">
+        <h3>Ton panier</h3>
+        <div id="cartList"></div>
+        <div class="card">Sous-total : <b id="cartSousTotal">0 F</b><br>Livraison : <b id="cartLivraison">0
+                F</b><br>Total : <b id="cartTotal">0 F</b><br><button type="button" class="success"
+                onclick="payerPanier()">Payer tout</button></div>
+    </div>
+    <div id="page-vendre" class="page" style="display:none;padding:10px;">
+        <h3>Publier un produit</h3>
+        <div class="card">
+            <input id="vNom" placeholder="Nom du produit Ex: Manioc">
+            <select id="vCat">
+                <option>Vivriers</option>
+                <option>Poissons</option>
+                <option>Viandes</option>
+                <option>Légumes</option>
+                <option>Fruits</option>
+                <option>Céréales</option>
+            </select>
+            <select id="vMode" onchange="majChampsVente()">
+                <option value="kg">Vendre par Kg</option>
+                <option value="sac">Vendre par Sac</option>
+            </select>
+            <div id="champsKg"><input id="vPrixKg" type="number" placeholder="Prix par Kg Ex: 500"><input id="vNbKg"
+                    type="number" placeholder="Combien de Kg tu as ? Ex: 200"></div>
+            <div id="champsSac" style="display:none"><input id="vPrixSac" type="number"
+                    placeholder="Prix par Sac Ex: 25000"><input id="vNbSacs" type="number"
+                    placeholder="Combien de sacs ? Ex: 10"><input id="vKgParSac" type="number"
+                    placeholder="1 Sac = combien de Kg ? Ex: 50"></div>
+            <label class="label">Photo du produit</label>
+            <div style="text-align:center;">
+                <div class="photo-carre-wrap"><img id="vPhotoPreview" src="" class="photo-carre" style="display:none;">
+                    <div id="vPhotoPlaceholder" class="photo-carre-placeholder">Photo<br>du produit</div>
+                </div>
+            </div>
+            <div style="display:flex;gap:8px;"><button type="button" class="sec" style="flex:1;"
+                    onclick="document.getElementById('inputGalerieProduit').click()">Galerie</button><button
+                    type="button" class="sec" style="flex:1;"
+                    onclick="document.getElementById('inputCameraProduit').click()">Photo</button></div>
+            <input id="inputGalerieProduit" type="file" accept="image/*" style="display:none;"
+                onchange="changerPhotoProduitDepuisInput(this)">
+            <input id="inputCameraProduit" type="file" accept="image/*" capture="environment" style="display:none;"
+                onchange="changerPhotoProduitDepuisInput(this)">
+            <textarea id="vDesc" placeholder="Description"></textarea>
+            <select id="vVille"></select>
+            </select>
+            <select id="vCommune">
+            </select>
+            <input id="vQuartier" placeholder="Ton quartier (tu tapes toi-même) Ex: Sicogi">
+            <button type="button" class="sec" onclick="prendreLocalisation('vLat','vLng')">Prendre localisation du
+                produit</button>
+            <input id="vLat" placeholder="Latitude" readonly><input id="vLng" placeholder="Longitude" readonly>
+            <button type="button" class="success" onclick="publierProduit()">Publier</button>
+        </div>
+    </div>
+    <div id="page-mobiliste" class="page" style="display:none;padding:10px;">
+        <h3>Mobilistes</h3>
+        <div id="mobilisteList"></div>
+    </div>
+    <div id="page-commandes" class="page" style="display:none;padding:10px;">
+        <h3>Mes commandes</h3>
+        <div id="commandesList"></div>
+        <h3>Mes demandes de livraison</h3>
+        <div id="demandesLivraisonList"></div>
+        <h3>Demandes reçues (si tu es mobiliste)</h3>
+        <div id="demandesRecuesList"></div>
     </div>
 
-    <div id="fenetre-parametres" class="card fenetre-profil" style="display:none">
-      <div class="fenetre-top"><button class="btn-retour-profil" onclick="retourProfilPrincipal()">←</button>
-        <h3>Paramètres</h3>
-      </div><input id="nouveauPass" type="password" placeholder="Nouveau code secret"><button class="success"
-        onclick="changerPass()">Changer mon code</button>
+    <div id="page-profil" class="page" style="display:none;padding:10px;">
+        <div id="profil-principal">
+            <div class="profil-header"><button type="button" class="btn-retour-profil"
+                    onclick="retourAccueilDepuisProfil()">←</button>
+                <h2>Mon Profil</h2>
+            </div>
+            <div class="card" style="text-align:left;">
+                <div style="display:flex;gap:12px;align-items:center;"><img id="profilPhoto"
+                        src="https://via.placeholder.com/100" class="photo-rond" style="width:70px;height:70px;">
+                    <div><b id="profilNomReel" style="font-size:17px;">Nom</b><br><span
+                            style="font-size:12px;color:#666;">Compte vérifié</span><br><span id="profilVilleReel"
+                            style="font-size:12px;color:#666;">Abidjan</span></div>
+                </div>
+                <p id="profilInfos" style="font-size:13px;margin-top:12px;"></p>
+                <div id="profilNote"></div>
+                <div id="profilContact"></div>
+            </div>
+            <div class="menu-profil">
+                <button type="button" onclick="ouvrirFenetreProfil('infos')">Mon profil</button><button type="button"
+                    onclick="ouvrirFenetreProfil('commandes')">Mes commandes</button>
+                <button type="button" id="btnMesCourses2" onclick="ouvrirFenetreProfil('courses')"
+                    style="display:none;">Mes courses (Mobiliste)</button>
+                <button type="button" id="btnMesVentes2" onclick="ouvrirFenetreProfil('mes-ventes')"
+                    style="display:none;">Mes ventes (Vendeur)</button>
+                <button type="button" id="btnMesAchats2" onclick="ouvrirFenetreProfil('achats')"
+                    style="display:none;">Mes achats (Acheteur)</button>
+                <button type="button" onclick="ouvrirFenetreProfil('mes-produits')">Mes produits</button>
+                <button type="button" onclick="ouvrirFenetreProfil('solde')">Mon solde / Portefeuille</button>
+                <button type="button" onclick="ouvrirFenetreProfil('parametres')">Paramètres</button>
+                <button type="button" onclick="ouvrirFenetreProfil('aide')">Aide</button>
+                <button type="button" onclick="deconnexion()" style="color:red;">Déconnexion</button>
+            </div>
+        </div>
+        <div id="fenetre-infos" class="card fenetre-profil" style="display:none">
+            <div class="fenetre-top"><button type="button" class="btn-retour-profil"
+                    onclick="retourProfilPrincipal()">←</button>
+                <h3>Profil</h3>
+            </div><input id="modNom" placeholder="Nom"><input id="modTel" placeholder="Téléphone"><select id="modVille">
+                <option>Abidjan</option>
+                <option>Bouaké</option>
+                <option>Yamoussoukro</option>
+            </select><input id="modQuartier" placeholder="Quartier (tu tapes)"><button type="button" class="success"
+                onclick="sauvegarderProfil()">Sauvegarder</button>
+        </div>
+        <div id="fenetre-commandes" class="card fenetre-profil" style="display:none">
+            <div class="fenetre-top"><button type="button" class="btn-retour-profil"
+                    onclick="retourProfilPrincipal()">←</button>
+                <h3>Mes commandes</h3>
+            </div>
+            <div id="mesCommandesList"></div>
+        </div>
+        <div id="fenetre-courses" class="card fenetre-profil" style="display:none">
+            <div class="fenetre-top"><button type="button" class="btn-retour-profil"
+                    onclick="retourProfilPrincipal()">←</button>
+                <h3>Mes courses (Mobiliste)</h3>
+            </div>
+            <div id="mesCoursesList"></div>
+        </div>
+        <div id="fenetre-achats" class="card fenetre-profil" style="display:none">
+            <div class="fenetre-top"><button type="button" class="btn-retour-profil"
+                    onclick="retourProfilPrincipal()">←</button>
+                <h3>Mes achats (Acheteur)</h3>
+            </div>
+            <div id="mesAchatsList"></div>
+        </div>
+        <div id="fenetre-mes-produits" class="card fenetre-profil" style="display:none">
+            <div class="fenetre-top"><button type="button" class="btn-retour-profil"
+                    onclick="retourProfilPrincipal()">←</button>
+                <h3>Mes produits</h3>
+            </div>
+            <div id="mesProduitsList"></div>
+        </div>
+        <div id="fenetre-mes-ventes" class="card fenetre-profil" style="display:none">
+            <div class="fenetre-top"><button type="button" class="btn-retour-profil"
+                    onclick="retourProfilPrincipal()">←</button>
+                <h3>Mes ventes (Vendeur)</h3>
+            </div>
+            <p>Total vendu : <b id="totalVendu">0 F</b></p>
+            <div id="mesVentesList"></div>
+        </div>
+        <div id="fenetre-solde" class="card fenetre-profil" style="display:none">
+            <div class="fenetre-top"><button type="button" class="btn-retour-profil"
+                    onclick="retourProfilPrincipal()">←</button>
+                <h3>Mon solde</h3>
+            </div>
+            <div
+                style="display:flex;gap:12px;align-items:center;background:#f0fff4;border-radius:16px;padding:12px;margin:10px 0;">
+                <img id="soldePhoto" src="https://via.placeholder.com/100"
+                    style="width:60px;height:60px;border-radius:50%;object-fit:cover;border:3px solid #00a651;">
+                <div style="text-align:left;"><b id="soldeNom" style="font-size:16px;">Bonjour</b><br><span
+                        style="font-size:12px;color:#666;">Compte vérifié • <span id="soldeVille">Abidjan</span></span>
+                </div>
+            </div>
+            <div style="background:#00a651;color:#fff;padding:16px;border-radius:16px;text-align:left;"><b
+                    id="bonjourSolde" style="font-size:18px;">Bonjour</b>
+                <p style="margin:4px 0 0;font-size:13px;">On fait quoi aujourd'hui ?</p>
+                <p style="margin:8px 0 0;font-size:12px;">Ton solde actuel :</p><b id="soldeProfil"
+                    style="font-size:28px;">0 F</b>
+            </div>
+            <h3 style="text-align:center;margin-top:16px;">Dépôt / Retrait / Envoi</h3>
+            <div style="display:flex;gap:6px;">
+                <button type="button" id="btnDepot" class="sec" style="flex:1;background:#00a651;color:#fff;"
+                    onclick="choisirTypeTransaction('depot')">DÉPÔT</button>
+                <button type="button" id="btnRetrait" class="sec" style="flex:1;"
+                    onclick="choisirTypeTransaction('retrait')">RETRAIT</button>
+                <button type="button" id="btnEnvoi" class="sec" style="flex:1;"
+                    onclick="choisirTypeTransaction('envoi')">ENVOYER À QUELQU'UN</button>
+            </div>
+            <div id="blocOperateur">
+                <label class="label">Choisis ton opérateur *</label>
+                <div class="operateurs-grid">
+                    <button type="button" class="btn-operateur" id="op-Wave" onclick="choisirOperateur('Wave')"><img
+                            src="https://upload.wikimedia.org/wikipedia/commons/8/8a/Wave_logo.png"
+                            onerror="this.onerror=null;this.src='https://logo.clearbit.com/wave.com'" alt="Wave"
+                            class="logo-operateur"><b>Wave</b></button>
+                    <button type="button" class="btn-operateur" id="op-Orange"
+                        onclick="choisirOperateur('Orange Money')"><img
+                            src="https://upload.wikimedia.org/wikipedia/commons/c/c8/Orange_Money_logo.png"
+                            onerror="this.onerror=null;this.src='https://logo.clearbit.com/orange.com'"
+                            alt="Orange Money" class="logo-operateur"><b>Orange Money</b></button>
+                    <button type="button" class="btn-operateur" id="op-MTN" onclick="choisirOperateur('MTN MoMo')"><img
+                            src="https://upload.wikimedia.org/wikipedia/commons/9/93/MTN_Logo.png"
+                            onerror="this.onerror=null;this.src='https://logo.clearbit.com/mtn.com'" alt="MTN MoMo"
+                            class="logo-operateur"><b>MTN MoMo</b></button>
+                    <button type="button" class="btn-operateur" id="op-Moov"
+                        onclick="choisirOperateur('Moov Money')"><img
+                            src="https://upload.wikimedia.org/wikipedia/commons/5/5f/Moov_Africa_logo.png"
+                            onerror="this.onerror=null;this.src='https://logo.clearbit.com/moov-africa.com'"
+                            alt="Moov Money" class="logo-operateur"><b>Moov Money</b></button>
+                </div>
+                <p id="operateurChoisiTxt" style="text-align:center;font-size:13px;font-weight:700;color:#00a651;">Tu
+                    n'as pas encore choisi ton opérateur</p>
+                <label class="label"> Numéro Mobile Money </label>
+                <div style="display:flex;gap:8px;align-items:center;">
+                    <div style="background:#f0f0f0;padding:11px 10px;border-radius:10px;font-weight:700;">🇨🇮 +225
+                    </div><input id="numeroMobileMoney" placeholder="Ex: 07 07 07 07 07" style="flex:1;">
+                </div>
+                <button type="button" class="sec" style="font-size:12px;" onclick="utiliserMonNumero()">Utiliser mon
+                    numéro de compte</button>
+            </div>
+            <div id="blocEnvoi" style="display:none;">
+                <label class="label">Numéro de la personne qui va recevoir *</label>
+                <div style="display:flex;gap:8px;align-items:center;">
+                    <div style="background:#f0f0f0;padding:11px 10px;border-radius:10px;font-weight:700;">🇨🇮 +225
+                    </div><input id="numeroDestinataire" placeholder="Ex: 05 05 05 05 05" style="flex:1;"
+                        oninput="verifierDestinataire()">
+                </div>
+                <p id="destinataireTrouveTxt" style="text-align:center;font-size:13px;font-weight:700;color:#00a651;">
+                </p>
+                <label class="label">Motif (facultatif)</label><input id="motifEnvoi"
+                    placeholder="Ex: Pour manioc, pour aide...">
+                <p style="font-size:11px;color:#888;text-align:center;">La personne doit avoir un compte Frais-CI avec
+                    ce numéro.</p>
+            </div>
+            <label class="label">Montant *</label><input id="montantRecharge" type="number"
+                placeholder="Montant Ex: 10000">
+            <div style="display:flex;gap:6px;"><button type="button" class="sec" onclick="mettreMontantRapide(1000)">1
+                    000 F</button><button type="button" class="sec" onclick="mettreMontantRapide(5000)">5 000
+                    F</button><button type="button" class="sec" onclick="mettreMontantRapide(10000)">10 000
+                    F</button><button type="button" class="sec" onclick="mettreMontantRapide(20000)">20 000 F</button>
+            </div>
+            <div id="resumeTransaction"
+                style="display:none;background:#fff8e1;padding:10px;border-radius:10px;font-size:13px;line-height:1.6;margin-top:10px;">
+            </div>
+            <button type="button" class="success" id="btnValiderTransaction"
+                onclick="validerTransactionMobileMoney()">Valider mon dépôt</button>
+            <p style="font-size:11px;color:#888;text-align:center;">Tu vas recevoir un SMS pour valider.<br><b>Version
+                    actuelle : simulation.</b> Pour argent réel, brancher API Wave / Orange / MTN / Moov.</p>
+            <h3 style="margin-top:16px;">Historique de tes dépôts / retraits / envois</h3>
+            <div id="historiqueTransactions"></div>
+        </div>
+        <div id="fenetre-parametres" class="card fenetre-profil" style="display:none">
+            <div class="fenetre-top"><button type="button" class="btn-retour-profil"
+                    onclick="retourProfilPrincipal()">←</button>
+                <h3>Paramètres</h3>
+            </div><input id="nouveauPass" type="password" placeholder="Nouveau code secret"><button type="button"
+                class="success" onclick="changerPass()">Changer mon code</button>
+        </div>
+        <div id="fenetre-aide" class="card fenetre-profil" style="display:none">
+            <div class="fenetre-top"><button type="button" class="btn-retour-profil"
+                    onclick="retourProfilPrincipal()">←</button>
+                <h3>Aide</h3>
+            </div>
+            <p style="text-align:left;">Frais-CI : Achète, vends, fais livrer.<br>1 numéro = 1 compte.<br>Mobiliste a 20
+                min pour répondre sinon annulation auto.<br>Dépôt / Retrait : Wave, Orange Money, MTN MoMo, Moov
+                Money.<br>Envoi : envoie à un autre compte Frais-CI.</p>
+        </div>
     </div>
-    <div id="fenetre-aide" class="card fenetre-profil" style="display:none">
-      <div class="fenetre-top"><button class="btn-retour-profil" onclick="retourProfilPrincipal()">←</button>
-        <h3>Aide</h3>
-      </div>
-      <p style="text-align:left;">Frais-CI : Achète, vends, fais livrer.<br>1 numéro = 1 compte.<br>Mobiliste a 20 min
-        pour répondre sinon annulation auto.<br>Contact WhatsApp sur chaque produit.</p>
+
+    <div id="prodModal" class="modal" style="display:none">
+        <div class="modal-content"><span style="float:right;cursor:pointer;font-size:22px;"
+                onclick="fermerProd()">✖</span>
+            <div id="detailImgWrap"></div>
+            <h3 id="detailNom"></h3><b id="detailPrix" style="color:#00a651;font-size:20px;"></b>
+            <p id="detailDesc"></p>
+            <p id="detailStock"></p>
+            <p id="detailPrixKgSac"></p>
+            <p id="detailVendeur"></p>
+            <p id="detailLieu"></p>
+            <div id="detailNote"></div>
+            <div id="detailContact"></div><select id="choixAchatMode" style="margin-top:10px;">
+                <option value="">Tu veux acheter par Kg ou par Sac ?</option>
+                <option value="kg">Par Kg</option>
+                <option value="sac">Par Sac</option>
+            </select><input id="quantiteAchat" type="number" placeholder="Combien tu veux ? Ex: 2"
+                oninput="calculerAchatQuantite()">
+            <p id="totalAchatTxt">Total : 0 F</p>
+            <p id="livraisonAchatTxt"></p>
+            <p id="resteApresAchatTxt"></p>
+            <div style="display:flex;gap:8px;"><button type="button" class="sec" style="flex:1;"
+                    onclick="ajouterPanierAvecQuantite()">Panier</button><button type="button" class="success"
+                    style="flex:1;" onclick="acheterAvecQuantite()">Acheter</button></div>
+        </div>
     </div>
-  </div>
 
-  <!-- MODAL PRODUIT -->
-  <div id="prodModal" class="modal" style="display:none">
-    <div class="modal-content"><span style="float:right;cursor:pointer;font-size:22px;"
-        onclick="fermerProd()">✖</span><img id="detailImg" style="width:100%;border-radius:10px;">
-      <h3 id="detailNom"></h3><b id="detailPrix" style="color:#00a651;font-size:20px;"></b>
-      <p id="detailDesc"></p>
-      <p id="detailStock"></p>
-      <p id="detailPrixKgSac"></p>
-      <p id="detailVendeur"></p>
-      <p id="detailLieu"></p>
-      <div id="detailNote"></div>
-      <div id="detailContact"></div><select id="choixAchatMode" style="margin-top:10px;">
-        <option value="">Tu veux acheter par Kg ou par Sac ?</option>
-        <option value="kg">Par Kg</option>
-        <option value="sac">Par Sac</option>
-      </select><input id="quantiteAchat" type="number" placeholder="Combien tu veux ? Ex: 2"
-        oninput="calculerAchatQuantite()">
-      <p id="totalAchatTxt">Total : 0 F</p>
-      <p id="livraisonAchatTxt"></p>
-      <p id="resteApresAchatTxt"></p>
-      <div style="display:flex;gap:8px;"><button class="sec" style="flex:1;" onclick="ajouterPanierAvecQuantite()">🛒
-          Panier</button><button class="success" style="flex:1;" onclick="acheterAvecQuantite()">Acheter →</button>
-      </div>
+    <button type="button" id="btnIdolAI" onclick="ouvrirIdolAI()" style="display:none;">IdolAI</button>
+    <div id="fenetreIdolAI" style="display:none;">
+        <div class="idol-header"><b>IdolAI</b><button type="button" onclick="fermerIdolAI()">✖</button></div>
+        <div id="chatIdolAI"></div>
+        <div class="idol-input-row">
+            <input id="questionIdolAI" type="text" placeholder="Écris ici ta question..." autocomplete="off">
+            <button type="button" id="btnEnvoyerIdol" onclick="parlerIdolAI()">Envoyer</button>
+        </div>
+        <p style="font-size:11px;color:#888;text-align:center;margin:0 0 8px;">Pose-moi n'importe quelle question, je te
+            réponds.</p>
     </div>
-  </div>
 
-  <button id="btnIdolAI" onclick="ouvrirIdolAI()" style="display:none;">🤖 IdolAI</button>
-  <div id="fenetreIdolAI" style="display:none;">
-    <div class="idol-header"><b>IdolAI - Ton gars du marché</b><button onclick="fermerIdolAI()">✖</button></div>
-    <div id="chatIdolAI"></div>
-    <div style="display:flex;gap:6px;padding:8px;"><input id="questionIdolAI"
-        placeholder="Demande-moi... Ex: Je veux du manioc" style="flex:1;"><button class="success"
-        onclick="parlerIdolAI()">Envoyer</button></div>
-    <div style="display:flex;gap:6px;padding:0 8px 8px;flex-wrap:wrap;"><button class="sec"
-        onclick="questionRapideIdolAI('Salut')">Salut</button><button class="sec"
-        onclick="questionRapideIdolAI('Je veux du manioc')">Manioc</button><button class="sec"
-        onclick="questionRapideIdolAI('Combien coûte la livraison pour 100 Kg ?')">Livraison</button><button class="sec"
-        onclick="questionRapideIdolAI('Mon solde')">Mon solde</button></div>
-  </div>
-
-  <div id="toast" style="display:none;"></div>
-  <footer class="footer-pro">Frais-CI © 2026 - Produits frais de Côte d'Ivoire 🇨🇮</footer>
-  <script src="script.js"></script>
+    <div id="toast" style="display:none;"></div>
+    <footer class="footer-pro">Frais-CI © 2026 - Produits frais de Côte d'Ivoire</footer>
+    <script src="script.js"></script>
+    <script>
+        (function () {
+            var bar = document.getElementById('splashProgress');
+            var txt = document.getElementById('splashTxt');
+            var splash = document.getElementById('splash');
+            if (!bar || !splash) return;
+            var p = 0;
+            var t = setInterval(function () {
+                p += 10; if (p > 100) p = 100;
+                bar.style.width = p + '%';
+                if (txt) txt.textContent = 'Chargement... ' + p + '%';
+                if (p >= 100) {
+                    clearInterval(t);
+                    setTimeout(function () {
+                        splash.style.display = 'none';
+                        try {
+                            if (typeof verifierSession2Jours === 'function') { verifierSession2Jours(); }
+                            else { var a = document.getElementById('page-auth'); if (a) a.style.display = 'block'; var b = document.getElementById('blocInscription'); if (b) b.style.display = 'block'; }
+                        } catch (e) { var a2 = document.getElementById('page-auth'); if (a2) a2.style.display = 'block'; }
+                    }, 300);
+                }
+            }, 100);
+        })();
+    </script>
 </body>
 
 </html>
