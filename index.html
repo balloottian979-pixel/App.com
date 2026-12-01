@@ -354,7 +354,7 @@
             <button type="button" class="sec" onclick="prendreLocalisation('vLat','vLng')">Prendre localisation du
                 produit</button>
             <input id="vLat" placeholder="Latitude" readonly><input id="vLng" placeholder="Longitude" readonly>
-            <button type="button" class="success" onclick="publierProduit()">Publier</button>
+            <button type="button" onclick="publierProduit()">Publier</button>
         </div>
     </div>
     <div id="page-mobiliste" class="page" style="display:none;padding:10px;">
@@ -570,7 +570,11 @@
             <p id="detailVendeur"></p>
             <p id="detailLieu"></p>
             <div id="detailNote"></div>
-            <div id="detailContact"></div><select id="choixAchatMode" style="margin-top:10px;">
+            <div id="detailContact"></div>
+            <div style="margin-top: 12px; display:flex; gap:8px;">
+                <button type="button" id="btnSupprimerDetail" onclick="supprimerProduitCourant()" style="background:#e11d48;color:white;border:none;padding:10px 14px;border-radius:8px;display:none">Supprimer</button>
+            </div>
+            <select id="choixAchatMode" style="margin-top:10px;">
                 <option value="">Tu veux acheter par Kg ou par Sac ?</option>
                 <option value="kg">Par Kg</option>
                 <option value="sac">Par Sac</option>
